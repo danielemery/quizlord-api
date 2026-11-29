@@ -58,7 +58,7 @@ describe('gemini.service', () => {
       const result = await sut.extractQuizQuestions(1, combinedImage);
 
       expect(result.confidence).toBe(95);
-      expect(result.model).toBe('gemini-3-flash-preview');
+      expect(result.model).toBe('gemini-3.8-flash');
       // Leading "1. " numbering must be stripped from the answer.
       expect(result.questions).toEqual([
         { questionNumber: 1, question: 'What is the capital of France?', answer: 'Paris' },
