@@ -12,7 +12,7 @@ import { logger } from '../util/logger.js';
 import { ExpectedAIExtractAnswersResult, expectedResultFormat } from './ai-results.schema.js';
 
 export type PromptType = 'SEPARATE_QUESTION_AND_ANSWER' | 'COMBINED_QUESTION_AND_ANSWER';
-const MODEL_NAME = 'gemini-3-flash-preview';
+const MODEL_NAME = 'gemini-3.8-flash';
 /** How long to wait between polls while an uploaded file is still processing. */
 const FILE_ACTIVE_POLL_INTERVAL_MS = 1000;
 /** Maximum number of polls before giving up on a file becoming active. */
