@@ -159,7 +159,7 @@ jobs:
           name: build-artifacts
 
       - name: Create Sentry release
-        uses: getsentry/action-release@v3.7
+        uses: getsentry/action-release@v3.9
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ vars.SENTRY_ORG }}
