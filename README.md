@@ -87,6 +87,17 @@ Prisma migrations can be created with the following command:
 npm run db:dev:migrate
 ```
 
+### Migrations must be backwards compatible
+
+On deploy, migrations run as a helm `pre-upgrade` hook, before the new pods roll out. The old pods
+keep serving against the migrated schema until the new ones are ready, and rolling back a release
+does not roll back the schema. Every migration must therefore work with the previous release's code:
+
+- Add columns as nullable or with a default; add tables freely.
+- Rename or drop in two releases: first stop the code using the old column or table, then remove it
+  in a later release.
+- Don't change a column's type in place; add a new column, migrate the data, and switch over.
+
 ## Test Docker Image Locally
 
 ```sh
