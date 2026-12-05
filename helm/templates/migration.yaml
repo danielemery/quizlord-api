@@ -2,6 +2,12 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: {{ .Release.Name }}-migration-{{ .Release.Revision }}
+  annotations:
+    # Run migrations to completion before the deployment rolls, so new pods never start against an
+    # unmigrated schema. A failed migration fails the upgrade and leaves the old pods serving.
+    "helm.sh/hook": pre-install,pre-upgrade
+    # Keep a failed job around for debugging until the next upgrade replaces it.
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
 spec:
   template:
     spec:
