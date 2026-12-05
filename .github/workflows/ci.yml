@@ -1,4 +1,5 @@
-# Runs linting and unit tests on every pull request and reports coverage to Codecov.
+# Runs linting (code and helm chart) and unit tests on every pull request and reports coverage to
+# Codecov.
 name: CI
 
 on:
@@ -36,3 +37,34 @@ jobs:
         uses: codecov/codecov-action@v7
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+  # Lints and renders the helm chart and validates the output against the Kubernetes schemas, so a
+  # broken template or a misplaced field fails here rather than at deploy time.
+  helm-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6.1.0
+
+      - name: Install helm
+        uses: azure/setup-helm@v5.1.0
+        with:
+          # Helm 3, matching the helm library the infrastructure repo's OpenTofu helm provider deploys with.
+          version: v3.22.1
+
+      - name: Install kubeconform
+        env:
+          KUBECONFORM_VERSION: v0.8.0
+          KUBECONFORM_SHA256: 9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883
+        run: |
+          curl -fsSL -o kubeconform.tar.gz \
+            "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz"
+          echo "${KUBECONFORM_SHA256}  kubeconform.tar.gz" | sha256sum --check
+          tar -xzf kubeconform.tar.gz kubeconform
+          sudo mv kubeconform /usr/local/bin/
+
+      - name: Lint chart
+        run: helm lint --strict ./helm
+
+      - name: Render and validate chart
+        run: helm template quizlord-api ./helm | kubeconform -strict -summary
