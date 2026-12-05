@@ -11,6 +11,13 @@ spec:
       app: {{ .Release.Name }}
   replicas: 1
   revisionHistoryLimit: 2
+  # Start the new pod and wait for it to pass its readiness probe before stopping the old one, so a
+  # single replica rolls without downtime.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
   template:
     metadata:
       labels:
@@ -29,7 +36,19 @@ spec:
               memory: 512Mi
           ports:
             - name: http-web
-              containerPort: 80
+              containerPort: 4000
+          # `GET /` is only registered once Apollo has started, so the pod receives traffic only when
+          # it can serve GraphQL.
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http-web
+            periodSeconds: 5
+          # Give the ingress time to stop routing to this pod before it receives SIGTERM.
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sleep", "5"]
           env:
             - name: QUIZLORD_VERSION
               value: {{ .Values.api.version | quote }}
