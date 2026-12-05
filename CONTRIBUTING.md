@@ -27,10 +27,10 @@ before it becomes eligible. **Major** updates never auto-merge — they wait for
 
 Only Renovate's own PRs auto-merge: the `automerge` rule lives in `renovate.json`, and GitHub's
 repo-level "Allow auto-merge" toggle only enables the feature without merging anything on its own.
-Branch protection on `main` requires the `test`, `docker-build`, and `validate-semver-label` checks,
-which gate every merge (auto or manual). An auto-merged PR fires `release-candidate.yml` exactly
-like a manual merge, so routine dependency bumps cut an `-rc.N` and deploy to staging automatically;
-promotion to stable stays manual.
+Branch protection on `main` requires the `test`, `helm-lint`, `docker-build`, and
+`validate-semver-label` checks, which gate every merge (auto or manual). An auto-merged PR fires
+`release-candidate.yml` exactly like a manual merge, so routine dependency bumps cut an `-rc.N` and
+deploy to staging automatically; promotion to stable stays manual.
 
 #### When an auto-merge regresses staging
 
