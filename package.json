@@ -55,7 +55,7 @@
   "devDependencies": {
     "@dtdot/eslint-config": "^2.0.0",
     "@tsconfig/node24": "^24.0.3",
-    "@types/body-parser": "^1.19.6",
+    "@types/body-parser": "^2.0.0",
     "@types/cors": "^2.8.13",
     "@types/express": "^5.0.6",
     "@types/mime": "^4.0.0",
