@@ -50,7 +50,7 @@ jobs:
         uses: azure/setup-helm@v5.1.0
         with:
           # Helm 3, matching the helm library the infrastructure repo's OpenTofu helm provider deploys with.
-          version: v3.22.1
+          version: v4.3.3
 
       - name: Install kubeconform
         env:
