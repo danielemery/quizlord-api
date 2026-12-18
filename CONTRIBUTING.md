@@ -29,8 +29,8 @@ Only Renovate's own PRs auto-merge: the `automerge` rule lives in `renovate.json
 repo-level "Allow auto-merge" toggle only enables the feature without merging anything on its own.
 Branch protection on `main` requires the `test`, `helm-lint`, `docker-build`, and
 `validate-semver-label` checks, which gate every merge (auto or manual). An auto-merged PR fires
-`release-candidate.yml` exactly like a manual merge, so routine dependency bumps cut an `-rc.N` and
-deploy to staging automatically; promotion to stable stays manual.
+`release-candidate.yml` exactly like a manual merge, so routine dependency bumps cut an `-rc.N` that
+reaches staging with the next nightly deploy; promotion to stable (and prod) stays manual.
 
 #### When an auto-merge regresses staging
 
@@ -53,7 +53,7 @@ Merging a labelled PR to `main` automatically:
 - calculates the next version from the label (e.g. a `semver:minor` merge after `v1.2.4` → `v1.3.0-rc.0`);
 - builds & pushes the docker image, helm chart and Sentry release (sourcemaps under the **full rc**
   version, e.g. `1.3.0-rc.0`);
-- deploys the candidate to **staging**;
+- makes the candidate available to the nightly **staging** deploy (run by quizlord-infrastructure);
 - tags the prerelease (only after every artifact published — "tag last").
 
 Each subsequent merge produces the next `-rc.N`.
@@ -66,7 +66,9 @@ Run the **Release Stable** workflow from the Actions tab (`workflow_dispatch`), 
 - retags the already-built rc image to `:<stable>` and `:latest`;
 - republishes the helm chart at the stable version from the exact rc commit;
 - re-uploads the rc's sourcemaps under the stable Sentry release and adds a `prod` deploy;
-- publishes the stable GitHub release and cleans up the intermediate `-rc.N` releases.
+- publishes the stable GitHub release and cleans up the intermediate `-rc.N` releases;
+- deploys the stable version to **prod** (`deploy-prod`), then smoke tests it. If only this job
+  fails, the release itself is complete: fix the cause and re-run the failed job.
 
 ### Operator rules
 
