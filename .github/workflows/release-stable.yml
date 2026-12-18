@@ -3,8 +3,9 @@
 # exact rc commit. Sentry re-uploads the rc's persisted sourcemaps under the stable release name
 # (prod reports the bare stable version, which differs from the rc string the maps were first
 # uploaded under) and adds a `prod` deploy. perform-post-release publishes the stable GitHub release
-# and cleans up the `-rc.N` intermediates. Always promote the LATEST rc of a base-version so the
-# `:latest` docker tag doesn't regress (see CONTRIBUTING.md "Operator rules").
+# and cleans up the `-rc.N` intermediates, then deploy-prod deploys the stable version to prod.
+# Always promote the LATEST rc of a base-version so the `:latest` docker tag doesn't regress (see
+# CONTRIBUTING.md "Operator rules").
 name: Release Stable
 
 on:
@@ -179,3 +180,54 @@ jobs:
         with:
           release-id: ${{ needs.pre_release.outputs.release-id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  # Deploys the stable version to prod once every release artifact has published. A failure here
+  # leaves the release intact: fix the cause and re-run this job.
+  deploy-prod:
+    needs:
+      - pre_release
+      - post_release
+    runs-on: ubuntu-latest
+    # Holds PROD_KUBECONFIG and only allows main; both are managed in quizlord-infrastructure.
+    environment:
+      name: production
+      url: https://api.quizlord.net
+    steps:
+      - name: Install helm
+        uses: azure/setup-helm@v5.1.0
+        with:
+          # Matches the helm-lint CI job.
+          version: v3.22.1
+
+      - name: Configure cluster access
+        env:
+          KUBECONFIG_DATA: ${{ secrets.PROD_KUBECONFIG }}
+        run: |
+          kubeconfig="${RUNNER_TEMP}/kubeconfig"
+          printf '%s' "${KUBECONFIG_DATA}" > "${kubeconfig}"
+          chmod 600 "${kubeconfig}"
+          echo "KUBECONFIG=${kubeconfig}" >> "${GITHUB_ENV}"
+
+      - name: Add helm repo
+        run: helm repo add demery https://helm.demery.net
+
+      # Migrations run first as the chart's pre-upgrade hook; the rollout waits for readiness.
+      - name: Deploy
+        env:
+          CHART_VERSION: ${{ needs.pre_release.outputs.release-version }}
+          IMAGE_TAG: ${{ needs.pre_release.outputs.release-tag }}
+        run: |
+          helm upgrade quizlord-api demery/quizlord-api \
+            --namespace quizlord \
+            --version "${CHART_VERSION}" \
+            --set "api.version=${IMAGE_TAG}" \
+            --set api.dopplerSecretName=doppler-quizlord-api-secret \
+            --set docker.registrySecretName=registry-github-quizlord \
+            --history-max 5 \
+            --wait \
+            --timeout 15m
+
+      - name: Smoke test
+        run: |
+          curl --fail --silent --show-error --output /dev/null \
+            --retry 5 --retry-delay 5 --retry-all-errors https://api.quizlord.net/
