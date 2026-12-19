@@ -197,7 +197,7 @@ jobs:
         uses: azure/setup-helm@v5.1.0
         with:
           # Matches the helm-lint CI job.
-          version: v3.22.2
+          version: v4.3.3
 
       - name: Configure cluster access
         env:
