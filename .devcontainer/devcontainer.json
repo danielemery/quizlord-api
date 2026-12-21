@@ -5,7 +5,7 @@
   "build": { "dockerfile": "Dockerfile" },
   "features": {
     "ghcr.io/itsmechlark/features/doppler:2": {},
-    "ghcr.io/devcontainers/features/docker-in-docker:3": {}
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {}
   },
 
   // Switches iptables to nftables and seeds Claude's global config from the host.
