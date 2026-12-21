@@ -2,17 +2,14 @@
 // README at: https://github.com/devcontainers/templates/tree/main/src/typescript-node
 {
   "name": "Quizlord API Dev Container",
-  // Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
-  "image": "mcr.microsoft.com/devcontainers/typescript-node:4-24-bookworm",
+  "build": { "dockerfile": "Dockerfile" },
   "features": {
     "ghcr.io/itsmechlark/features/doppler:2": {},
     "ghcr.io/devcontainers/features/docker-in-docker:3": {}
   },
 
-  // Switch from legacy iptables to nftables backend. Required because the legacy iptables
-  // can't initialize the NAT table on some host kernels (e.g., GitHub Codespaces), causing
-  // Docker daemon to fail with "iptables: can't initialize iptables table 'nat'".
-  "postStartCommand": "sudo update-alternatives --set iptables /usr/sbin/iptables-nft 2>/dev/null; sudo update-alternatives --set ip6tables /usr/sbin/ip6tables-nft 2>/dev/null || true",
+  // Switches iptables to nftables and seeds Claude's global config from the host.
+  "postStartCommand": "bash .devcontainer/post-start.sh",
 
   // Features to add to the dev container. More info: https://containers.dev/features.
   // "features": {},
@@ -37,10 +34,18 @@
   // Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
   // "remoteUser": "root"
 
-  // Persist claude credentials between dev container rebuilds (and between different containers)
-  "mounts": ["source=claude-data,target=/home/node/.claude-shared,type=volume"],
-  // Refer to this gist as the post create command
-  "postCreateCommand": "curl -fsSL https://gist.githubusercontent.com/danielemery/377d2e7f547433133104b4598feef406/raw/post-create.sh | bash",
-  // Since the claude credentials volume is shared between multiple containers, we need to ensure each container is using the same user ID
+  // Claude state:
+  //   - The host's ~/.claude, read-only, which post-start.sh copies global config from.
+  //   - A per-workspace volume holding all of ~/.claude (login, transcripts, daemon state) so it
+  //     survives rebuilds. ${devcontainerId} is stable across rebuilds of this workspace, and one
+  //     volume per workspace avoids the daemon/lockfile contention of sharing one across containers.
+  "mounts": [
+    "source=${localEnv:HOME}/.claude,target=/home/node/.claude-host,type=bind,readonly",
+    "source=claude-state-${devcontainerId},target=/home/node/.claude,type=volume"
+  ],
+  // Also relocates .claude.json from $HOME into this dir, so it persists in the state volume.
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/node/.claude"
+  },
   "updateRemoteUserUID": true
 }
