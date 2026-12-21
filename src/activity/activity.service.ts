@@ -9,6 +9,7 @@ export interface RecentActivityItem {
   text: string;
   action?: {
     name: string;
+    /** Client route path (relative, e.g. `/quiz/<quizId>`), not an absolute URL. */
     link: string;
   };
 }
@@ -54,6 +55,10 @@ export class ActivityService {
           actionType: 'QUIZ_UPLOADED',
           resourceId: upload.id,
           text: `Uploaded a ${upload.type} from ${quizDateFormatter.format(upload.date)}`,
+          action: {
+            name: 'View quiz',
+            link: `/quiz/${upload.id}`,
+          },
         });
         uploadIndex++;
       } else {
@@ -64,6 +69,10 @@ export class ActivityService {
           text: `Scored ${completion.score} on the ${completion.quizType} from ${quizDateFormatter.format(
             completion.quizDate,
           )}`,
+          action: {
+            name: 'View quiz',
+            link: `/quiz/${completion.quizId}`,
+          },
         });
         completionIndex++;
       }

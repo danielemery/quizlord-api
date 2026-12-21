@@ -214,7 +214,7 @@ const typeDefs = gql`
   type RecentActivityAction {
     "Name of the action to take when the activity is clicked"
     name: String!
-    "Link to the url to navigate to when the activity is clicked"
+    "Relative client route path to navigate to when the activity is clicked (e.g. /quiz/{quizId})"
     link: String!
   }
 
