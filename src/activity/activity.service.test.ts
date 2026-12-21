@@ -31,6 +31,7 @@ describe('activity', () => {
             actionType: 'QUIZ_UPLOADED',
             resourceId: 'fake-quiz-id',
             text: 'Uploaded a SHARK from June 7, 2020',
+            action: { name: 'View quiz', link: '/quiz/fake-quiz-id' },
           },
         ]);
       });
@@ -39,6 +40,7 @@ describe('activity', () => {
         mockQuizService.getRecentQuizCompletions.mockResolvedValueOnce([
           {
             id: 'fake-completion-id',
+            quizId: 'fake-completed-quiz-id',
             quizDate: new Date('2020-03-23'),
             quizType: 'SHARK',
             score: 12,
@@ -55,8 +57,12 @@ describe('activity', () => {
             actionType: 'QUIZ_COMPLETED',
             resourceId: 'fake-completion-id',
             text: 'Scored 12 on the SHARK from March 23, 2020',
+            action: { name: 'View quiz', link: '/quiz/fake-completed-quiz-id' },
           },
         ]);
+        // The completion's resourceId is the completion id, but the link must point at the quiz.
+        expect(actual[0].resourceId).toEqual('fake-completion-id');
+        expect(actual[0].action?.link).toEqual('/quiz/fake-completed-quiz-id');
       });
       it('must call quizService.getRecentQuizUploads and quizService.getRecentQuizCompletions and combine the results', async () => {
         mockQuizService.getRecentQuizUploads.mockResolvedValueOnce([
@@ -85,6 +91,7 @@ describe('activity', () => {
         mockQuizService.getRecentQuizCompletions.mockResolvedValueOnce([
           {
             id: 'fake-completion-id-one',
+            quizId: 'fake-completed-quiz-id-one',
             quizDate: new Date('2020-03-23'),
             quizType: 'BRAINWAVES',
             score: 19,
@@ -93,6 +100,7 @@ describe('activity', () => {
           },
           {
             id: 'fake-completion-id-two',
+            quizId: 'fake-completed-quiz-id-two',
             quizDate: new Date('2020-03-23'),
             quizType: 'SHARK',
             score: 12,
@@ -101,6 +109,7 @@ describe('activity', () => {
           },
           {
             id: 'fake-completion-id-three',
+            quizId: 'fake-completed-quiz-id-three',
             quizDate: new Date('2020-03-23'),
             quizType: 'SHARK',
             score: 9,
@@ -117,30 +126,35 @@ describe('activity', () => {
             actionType: 'QUIZ_COMPLETED',
             resourceId: 'fake-completion-id-one',
             text: 'Scored 19 on the BRAINWAVES from March 23, 2020',
+            action: { name: 'View quiz', link: '/quiz/fake-completed-quiz-id-one' },
           },
           {
             date: new Date('2021-01-21'),
             actionType: 'QUIZ_UPLOADED',
             resourceId: 'fake-quiz-id-one',
             text: 'Uploaded a BRAINWAVES from June 7, 2020',
+            action: { name: 'View quiz', link: '/quiz/fake-quiz-id-one' },
           },
           {
             date: new Date('2021-01-11'),
             actionType: 'QUIZ_UPLOADED',
             resourceId: 'fake-quiz-id-two',
             text: 'Uploaded a SHARK from August 8, 2020',
+            action: { name: 'View quiz', link: '/quiz/fake-quiz-id-two' },
           },
           {
             date: new Date('2021-01-05'),
             actionType: 'QUIZ_COMPLETED',
             resourceId: 'fake-completion-id-two',
             text: 'Scored 12 on the SHARK from March 23, 2020',
+            action: { name: 'View quiz', link: '/quiz/fake-completed-quiz-id-two' },
           },
           {
             date: new Date('2021-01-02'),
             actionType: 'QUIZ_UPLOADED',
             resourceId: 'fake-quiz-id-three',
             text: 'Uploaded a SHARK from October 11, 2020',
+            action: { name: 'View quiz', link: '/quiz/fake-quiz-id-three' },
           },
         ]);
       });
