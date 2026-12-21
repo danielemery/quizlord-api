@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/devcontainers/typescript-node:4-24-bookworm
+FROM mcr.microsoft.com/devcontainers/typescript-node:5-24-bookworm
 
 # Pre-create the Claude config dir node-owned so the state volume mounted here initializes
 # node-owned; otherwise Docker creates it root-owned and Claude can't write to it.
