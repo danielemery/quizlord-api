@@ -10,7 +10,6 @@ async function activityFeed(_: unknown, _params: Record<string, never>, context:
   return activityService.getRecentActivity();
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 async function activityFeedUser(parent: RecentActivityItem, _params: Record<string, never>, _context: QuizlordContext) {
   return usersForActivityLoader.load(parent);
 }

@@ -12,7 +12,7 @@ interface ErrorLogContext extends LogContext {
 }
 
 function log(level: LogLevel, message: string, context?: LogContext): void {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // oxlint-disable-next-line no-unused-vars
   const { timestamp, level: _level, message: _message, ...safeContext } = context ?? {};
   const entry = {
     ...safeContext,
