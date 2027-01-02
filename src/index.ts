@@ -146,9 +146,6 @@ async function initialise() {
     }),
   );
 
-  // Sentry error handler must be after all routes/middleware
-  Sentry.setupExpressErrorHandler(app);
-
   void queueService.subscribeToFileUploads();
   void queueService.subscribeToAiProcessing();
   await new Promise<void>((resolve) => httpServer.listen({ port: 4000 }, resolve));
