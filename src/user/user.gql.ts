@@ -19,7 +19,7 @@ async function users(
     first = 100,
     after,
     sortedBy = 'NUMBER_OF_QUIZZES_COMPLETED_WITH_DESC',
-  }: { first: number; after?: string; sortedBy: UserSortOption },
+  }: { first?: number; after?: string; sortedBy?: UserSortOption },
   context: QuizlordContext,
 ): Promise<PagedResult<User>> {
   authorisationService.requireUserRole(context, 'USER');

@@ -14,7 +14,7 @@ import {
 
 async function quizzes(
   _: unknown,
-  { first = 100, after, filters = {} }: { first: number; after?: string; filters: QuizFilters },
+  { first = 100, after, filters = {} }: { first?: number; after?: string; filters?: QuizFilters },
   context: QuizlordContext,
 ): Promise<PagedResult<Quiz>> {
   authorisationService.requireUserRole(context, 'USER');

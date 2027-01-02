@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/node';
+import { inspect } from 'node:util';
 
 type LogLevel = 'info' | 'warn' | 'error';
 
@@ -12,7 +13,7 @@ interface ErrorLogContext extends LogContext {
 }
 
 function log(level: LogLevel, message: string, context?: LogContext): void {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // oxlint-disable-next-line no-unused-vars
   const { timestamp, level: _level, message: _message, ...safeContext } = context ?? {};
   const entry = {
     ...safeContext,
@@ -37,13 +38,20 @@ function log(level: LogLevel, message: string, context?: LogContext): void {
   }
 }
 
+function describeException(exception: unknown): string {
+  if (exception instanceof Error) {
+    return exception.message;
+  }
+  return typeof exception === 'string' ? exception : inspect(exception);
+}
+
 function logError(message: string, context?: ErrorLogContext): void {
   const { exception, sentryTags, ...rest } = context ?? {};
 
   // Extract error details for logging
   const logContext: LogContext = { ...rest };
   if (exception) {
-    logContext.error = exception instanceof Error ? exception.message : String(exception);
+    logContext.error = describeException(exception);
     logContext.stack = exception instanceof Error ? exception.stack : undefined;
   }
 

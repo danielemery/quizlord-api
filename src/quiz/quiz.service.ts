@@ -209,7 +209,7 @@ export class QuizService {
     }
     const uuid = uuidv4();
     this.validateQuestionResults(questionResults);
-    const computedScore = await this.computeScore(score, questionResults);
+    const computedScore = this.computeScore(score, questionResults);
     const completion = await this.#persistence.createQuizCompletion(
       quizId,
       uuid,
@@ -268,7 +268,7 @@ export class QuizService {
           case 'INCORRECT':
             return acc;
           default:
-            throw new Error(`Unknown score ${result.score}`);
+            throw new Error(`Unknown score ${String(result.score)}`);
         }
       }, 0);
       if (score !== undefined && score !== individualScore) {
@@ -309,7 +309,7 @@ export class QuizService {
       case 'SHARK':
         return 20;
       default:
-        throw new Error(`Unknown quizType ${quizType}`);
+        throw new Error(`Unknown quizType ${String(quizType)}`);
     }
   }
 
