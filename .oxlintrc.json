@@ -11,7 +11,7 @@
     "src/generated/**"
   ],
   "categories": {
-    "correctness": "warn"
+    "correctness": "error"
   },
   "rules": {
     "for-direction": "error",
