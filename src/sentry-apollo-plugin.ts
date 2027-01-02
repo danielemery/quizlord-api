@@ -4,13 +4,25 @@ import * as Sentry from '@sentry/node';
 import type { QuizlordContext } from './index.js';
 
 export const sentryApolloPlugin: ApolloServerPlugin<QuizlordContext> = {
-  async requestDidStart({ request }) {
-    // Set transaction name to include operation name for better tracing
-    if (request.operationName) {
-      Sentry.getCurrentScope().setTransactionName(`POST / (${request.operationName})`);
-    }
-
+  async requestDidStart() {
     return {
+      async didResolveOperation(ctx) {
+        // Resolved after parsing, so it covers operation names inferred from the document.
+        if (!ctx.operationName) {
+          return;
+        }
+        const name = `POST / (${ctx.operationName})`;
+
+        // Names error events.
+        Sentry.getCurrentScope().setTransactionName(name);
+
+        // Names the trace; the GraphQL integration no longer renames the root span.
+        const activeSpan = Sentry.getActiveSpan();
+        if (activeSpan) {
+          Sentry.updateSpanName(Sentry.getRootSpan(activeSpan), name);
+        }
+      },
+
       async didEncounterErrors(ctx) {
         // Skip if we couldn't parse the operation
         if (!ctx.operation) {
