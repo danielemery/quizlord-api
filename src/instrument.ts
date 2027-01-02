@@ -11,7 +11,8 @@ Sentry.init({
   dsn: process.env.SENTRY_DSN ?? '',
   integrations: [Sentry.prismaIntegration(), Sentry.graphqlIntegration(), nodeProfilingIntegration()],
   tracesSampleRate: 1.0,
-  profilesSampleRate: 1.0,
+  profileSessionSampleRate: 1.0,
+  profileLifecycle: 'trace',
   environment: process.env.DOPPLER_CONFIG,
   release: process.env.QUIZLORD_VERSION ?? 'development',
 });
